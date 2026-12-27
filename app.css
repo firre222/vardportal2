@@ -1,0 +1,15 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700&display=swap');
+:root{--petrol:#0b3b45;--papper:#f1f6f6;--kort:#fff;--rod:#c92a3c;--linje:#c3d5d7}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.5 Barlow,sans-serif;background:var(--papper);color:var(--petrol)}
+header{background:var(--petrol);color:#fff;padding:14px 24px;font-weight:600;border-bottom:6px solid var(--rod)}
+main{max-width:900px;margin:24px auto;padding:0 16px;display:grid;gap:24px}
+h1,h2{margin:0 0 8px}
+section,form{background:var(--kort);border:1px solid var(--linje);border-radius:6px;padding:20px}
+label{display:block;margin-bottom:12px;font-weight:600}
+input,select,textarea{display:block;width:100%;padding:10px;font:inherit;border:1px solid var(--linje);border-radius:4px;margin-top:4px}
+button,.knapp{font:600 18px Barlow,sans-serif;background:var(--petrol);color:#fff;border:0;border-radius:4px;padding:12px 22px;cursor:pointer;text-decoration:none;display:inline-block}
+button:focus-visible,.knapp:focus-visible{outline:3px solid var(--rod);outline-offset:2px}
+.stor{background:var(--rod);font-size:24px;padding:18px}
+.nr{font:700 72px/1 'Barlow Condensed',sans-serif;color:var(--rod)}
+.text{white-space:pre-wrap;overflow-wrap:anywhere}
