@@ -1,0 +1,24 @@
+<!doctype html><html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sjuksköterska</title><link rel="stylesheet" href="/app.css">
+<header>Sjuksköterska</header><main>
+<form id="f"><h2>Ny patient</h2>
+<label>Namn<input name="namn" required></label>
+<label>Prioritet<select name="prio"><option>Normal</option><option>Brådskande</option><option>Akut</option></select></label>
+<label>Besvär<textarea name="besvar" rows="2"></textarea></label>
+<label>Anteckning till läkaren<textarea name="anteckning" rows="3"></textarea></label>
+<button>Skapa nummerlapp</button> <p id="lapp" role="status"></p></form>
+<section><h2>Kö</h2><ul id="ko"></ul><button id="noll">Nollställ kön</button></section></main>
+<script>let kod=sessionStorage.kod||"";
+async function api(u,data){
+  if(!kod) kod=sessionStorage.kod=prompt("Personalkod")||"";
+  const r=await fetch("/api/"+u,{method:data?"POST":"GET",headers:{"x-kod":encodeURIComponent(kod)},body:data&&JSON.stringify(data)});
+  const j=await r.json();
+  if(r.status===401){kod="";sessionStorage.removeItem("kod")}
+  if(!r.ok){alert(j.fel);return null}
+  return j;
+}
+const $=id=>document.getElementById(id), nr=n=>n==null?"–":String(n).padStart(3,"0");
+function visa(d){ $("ko").replaceChildren(...d.ko.map(p=>Object.assign(document.createElement("li"),{textContent:`${nr(p.nummer)} ${p.namn} (${p.prio})`}))) }
+$("f").onsubmit=async e=>{e.preventDefault();const d=await api("patient",Object.fromEntries(new FormData(e.target)));if(d){$("lapp").textContent="Patienten fick nummer "+nr(d.senaste);e.target.reset();visa(d)}};
+$("noll").onclick=async()=>{if(confirm("Ta bort hela kön?")){const d=await api("nollstall",{});if(d)visa(d)}};
+new EventSource("/events").onmessage=async()=>{const d=await api("status");if(d)visa(d)};
+</script></html>
