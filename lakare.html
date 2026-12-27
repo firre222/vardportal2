@@ -1,0 +1,15 @@
+<!doctype html><html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Läkare</title><link rel="stylesheet" href="app.css?v=3">
+<header>Läkare</header><main>
+<button class="stor" id="next">Nästa nummerlapp</button>
+<p id="antal"></p>
+<section><div class="nr" id="num">–</div><h2 id="namn">Ingen patient uppropad</h2><p id="prio"></p>
+<h2>Besvär</h2><p class="text" id="besvar"></p><h2>Anteckning från sjuksköterskan</h2><p class="text" id="anteckning"></p></section></main>
+<script src="config.js"></script>
+<script src="app.js?v=3"></script>
+<script>
+function visa(d){const p=d.aktuell||{};$("num").textContent=nr(p.nummer);$("namn").textContent=p.namn||"Ingen patient uppropad";$("prio").textContent=p.prio?"Prioritet: "+p.prio:"";$("besvar").textContent=p.besvar||"";$("anteckning").textContent=p.anteckning||"";$("antal").textContent=d.ko.length+" väntar"}
+$("next").onclick=async e=>{e.target.disabled=true;
+  await andra(d=>{if(!d.ko.length){alert("Ingen väntar");return false}d.aktuell=d.ko.shift()});
+  setTimeout(()=>e.target.disabled=false,1500)};
+personal(visa);
+</script></html>
