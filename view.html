@@ -1,0 +1,16 @@
+<!doctype html><html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Väntrum</title><link rel="stylesheet" href="/app.css">
+<style>body{background:var(--petrol);color:#fff;text-align:center;min-height:100vh;display:grid;place-content:center}
+#num{font-size:min(40vw,60vh);background:#fff;padding:0 .2em;border-radius:12px;border-top:.08em solid var(--rod)}
+h1{font-size:5vw}p{font-size:3vw}#ljud{position:fixed;right:16px;bottom:16px;background:var(--rod)}</style>
+<h1>Nu är det nummer</h1><div class="nr" id="num" aria-live="assertive">–</div><p id="nasta"></p><button id="ljud">Aktivera ljud</button>
+<script>
+const $=id=>document.getElementById(id), nr=n=>n==null?"–":String(n).padStart(3,"0");
+const ac=new AudioContext(); let forra;
+function ton(f,start){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+start;o.frequency.value=f;g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+1.2);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1.2)}
+function dingdong(){ac.resume();ton(659,0);ton(523,.6)}
+$("ljud").onclick=()=>{dingdong();$("ljud").hidden=true};
+if(ac.state==="running")$("ljud").hidden=true;
+new EventSource("/events").onmessage=e=>{const d=JSON.parse(e.data);
+  if(forra!==undefined&&d.aktuell!==forra&&d.aktuell!=null)dingdong();
+  forra=d.aktuell;$("num").textContent=nr(d.aktuell);$("nasta").textContent=d.nasta?"Därefter: "+nr(d.nasta):"Ingen mer i kön"};
+</script></html>

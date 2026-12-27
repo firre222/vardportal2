@@ -1,0 +1,20 @@
+<!doctype html><html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Läkare</title><link rel="stylesheet" href="/app.css">
+<header>Läkare</header><main>
+<button class="stor" id="next">Nästa nummerlapp</button>
+<p id="antal"></p>
+<section><div class="nr" id="num">–</div><h2 id="namn">Ingen patient uppropad</h2><p id="prio"></p>
+<h2>Besvär</h2><p class="text" id="besvar"></p><h2>Anteckning från sjuksköterskan</h2><p class="text" id="anteckning"></p></section></main>
+<script>let kod=sessionStorage.kod||"";
+async function api(u,data){
+  if(!kod) kod=sessionStorage.kod=prompt("Personalkod")||"";
+  const r=await fetch("/api/"+u,{method:data?"POST":"GET",headers:{"x-kod":encodeURIComponent(kod)},body:data&&JSON.stringify(data)});
+  const j=await r.json();
+  if(r.status===401){kod="";sessionStorage.removeItem("kod")}
+  if(!r.ok){alert(j.fel);return null}
+  return j;
+}
+const $=id=>document.getElementById(id), nr=n=>n==null?"–":String(n).padStart(3,"0");
+function visa(d){const p=d.aktuell||{};$("num").textContent=nr(p.nummer);$("namn").textContent=p.namn||"Ingen patient uppropad";$("prio").textContent=p.prio?"Prioritet: "+p.prio:"";$("besvar").textContent=p.besvar||"";$("anteckning").textContent=p.anteckning||"";$("antal").textContent=d.ko.length+" väntar"}
+$("next").onclick=async e=>{e.target.disabled=true;const d=await api("nasta",{});if(d)visa(d);setTimeout(()=>e.target.disabled=false,1500)};
+new EventSource("/events").onmessage=async()=>{const d=await api("status");if(d)visa(d)};
+</script></html>
